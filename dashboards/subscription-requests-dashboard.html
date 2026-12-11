@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subscription Requests &amp; Shipping | Sample Dashboard</title>
+<style>
+  :root{--page:#0b0f17;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--ring:rgba(255,255,255,.10);--accent:#4cc9f0;--good:#53c556;--bad:#eb6263}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--ink);line-height:1.5}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+  h1{font-size:1.5rem} .sub{color:var(--ink2);font-size:.92rem;max-width:760px}
+  .badge{display:inline-block;border:1px solid var(--ring);border-radius:99px;padding:2px 10px;font-size:.78rem;color:var(--ink2);margin-bottom:8px}
+  .filters{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0 18px}
+  .fgroup{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .fgroup>span{color:var(--ink2);font-size:.85rem}
+  .seg{display:inline-flex;border:1px solid var(--ring);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+  .seg button{background:transparent;color:var(--ink2);border:0;padding:6px 12px;font:inherit;font-size:.86rem;cursor:pointer}
+  .seg button+button{border-left:1px solid var(--ring)}
+  .seg button:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+  .seg button[aria-pressed="true"]{background:#243049;color:var(--ink);font-weight:600}
+  .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:14px}
+  .tile{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px 18px}
+  .tile.hero{grid-column:1/-1}
+  .tile .lab{color:var(--ink2);font-size:.85rem}
+  .tile .val{font-size:1.8rem;font-weight:600;margin-top:2px}
+  .tile.hero .val{font-size:3.2rem;line-height:1.1}
+  .tile .delta{font-size:.84rem;color:var(--ink2);margin-top:2px}
+  .up{color:var(--good)} .down{color:var(--bad)}
+  .insight{background:var(--surface);border:1px solid var(--ring);border-left:3px solid #e76624;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:.95rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px 18px}
+  .card.wide{grid-column:1/-1}
+  .card h2{font-size:1rem;font-weight:600}
+  .card .note{color:var(--ink2);font-size:.82rem;margin-bottom:8px}
+  .sect{margin:22px 0 10px;font-size:1.1rem;color:var(--ink)}
+  .legend{display:flex;gap:16px;margin:2px 0 4px;font-size:.85rem;color:var(--ink2);flex-wrap:wrap}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  svg{width:100%;height:auto;display:block;overflow:visible} svg text{font-family:inherit}
+  details{margin-top:14px;background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:12px 18px}
+  summary{cursor:pointer;font-weight:600}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.88rem}
+  th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--grid)}
+  th:first-child,td:first-child{text-align:left} th{color:var(--ink2);font-weight:500}
+  td{font-variant-numeric:tabular-nums}
+  caption{text-align:left;color:var(--ink2);padding-top:6px}
+  #tip{position:fixed;pointer-events:none;background:#0b0b0b;border:1px solid var(--ring);border-radius:8px;padding:8px 10px;font-size:.82rem;opacity:0;transition:opacity .08s;z-index:20;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  #tip .t{color:var(--ink2);margin-bottom:3px}
+  #tip .r{display:flex;justify-content:space-between;gap:14px}
+  #tip .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+  footer{color:var(--ink2);font-size:.8rem;margin-top:22px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="badge">Sample data &middot; illustrative</span>
+      <h1>Subscription Requests, Shipping Dates &amp; Ingredient Inquiries</h1>
+      <p class="sub">Request volume around shipping dates, delivery issues, self-service adoption and ingredient sensitivity inquiries for a subscription nutrition business. Synthetic data: 3,500 subscribers, about 7,500 agent-handled requests and 36,000 shipments, Jan&ndash;Dec 2024. Baseline = Jan&ndash;Jun, go-live = Jul, post-implementation = Aug&ndash;Dec.</p>
+    </div>
+    <a href="https://momelegi.github.io/">&larr; Back to portfolio</a>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filters">
+    <div class="fgroup"><span>Request type</span><div class="seg" id="fType"></div></div>
+  </div>
+
+  <section class="tiles" id="tiles"></section>
+  <div class="insight" id="insight"></div>
+
+  <h2 class="sect">Request volume and shipping dates</h2>
+  <div class="grid">
+    <div class="card wide">
+      <h2>Agent-handled requests by month</h2>
+      <p class="note">Requests handled by an agent. Self-service shipping options go live in July.</p>
+      <div id="cMonth"></div>
+    </div>
+    <div class="card">
+      <h2>When amendment requests arrive</h2>
+      <p class="note">Average amendment requests per month by days from the shipment date (D0 = ship day). Baseline vs post-implementation.</p>
+      <div id="cOffset"></div>
+    </div>
+    <div class="card">
+      <h2>Agent vs self-service amendments</h2>
+      <p class="note">Agent-handled amendment requests and amendments made through self-service, by month.</p>
+      <div id="cSelf"></div>
+    </div>
+    <div class="card">
+      <h2>Amendments by sub-type</h2>
+      <p class="note">Average requests per month, baseline vs post-implementation (agent-handled only).</p>
+      <div id="cSub"></div>
+    </div>
+    <div class="card">
+      <h2>Delivery issues and address changes</h2>
+      <p class="note">Share of shipments delayed. Address changes made within 2 days of the ship date vs all other shipments.</p>
+      <div id="cShip"></div>
+    </div>
+  </div>
+
+  <h2 class="sect">Ingredient sensitivity inquiries</h2>
+  <div class="grid">
+    <div class="card">
+      <h2>Which ingredients customers ask about</h2>
+      <p class="note">Share of all sensitivity inquiries, whole year.</p>
+      <div id="cIng"></div>
+    </div>
+    <div class="card">
+      <h2>How inquiries are resolved</h2>
+      <p class="note">Share of inquiries by resolution type, baseline vs post-implementation. Medical queries are referred to a healthcare professional.</p>
+      <div id="cRes"></div>
+    </div>
+    <div class="card wide">
+      <h2>Average resolution time by month</h2>
+      <p class="note">Hours from request to resolution.</p>
+      <div id="cHrs"></div>
+    </div>
+  </div>
+
+  <details>
+    <summary>View sub-type data as a table</summary>
+    <table id="tSub"></table>
+  </details>
+
+  <footer>
+    Self-service share = self-service amendments / (self-service + agent-handled amendments). Delivery issue = shipment delayed; skipped shipments excluded.
+    All data is synthetic and illustrative: patterns reflect how the sample was generated, not any company's real results.
+    <a href="https://github.com/momelegi">Source on GitHub</a>
+  </footer>
+</div>
+<div id="tip" role="status"></div>
+
+<script>
+const D = {"months":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"sub":["Change delivery date","Change delivery address","Skip a shipment","Pause subscription","Change plan or size","Update payment method","Allergen question","Ingredient sourcing and quality","Possible medication interaction","Pregnancy or nursing question","Dietary restriction fit","Reaction or side-effect report","Usage and dosage"],"nAm":6,"ing":["Probiotic blend","Vitamin B complex","Plant extracts","Sweetener and flavouring","Minerals","Adaptogen blend","Digestive enzymes","Caffeine-free energy blend"],"res":["Product information provided","Product swap offered","Escalated to product team","Referred to healthcare professional"],"reasons":["Delivery or timing issue","Too much product at home","Price","Not seeing results","Ingredient concern","Switching product","Other"],"strat":["Flexible delivery offer","Skip-and-save discount","Pause option","Personal check-in"],"nSub":3500,"REQ":[[8,5,26,129.79,26,0,0],[9,12,11,398,7,1,0],[0,11,14,494,7,1,14],[2,8,21,610,10,0,21],[9,5,35,261.76,28,3,0],[1,1,114,1434.43,80,10,0],[6,10,13,350,6,5,0],[4,9,6,173,3,0,6],[8,7,23,551,14,3,0],[5,9,12,540,7,2,12],[9,7,28,724,19,1,0],[10,6,41,890,28,1,16],[1,10,20,488,10,2,0],[6,11,14,477,5,0,14],[8,9,11,236,10,1,11],[3,10,17,485,13,3,0],[8,12,9,209,6,0,0],[9,9,14,299,6,0,14],[2,9,7,246,5,0,7],[6,9,7,287,4,0,7],[3,9,9,224,5,0,9],[7,9,13,325,5,0,13],[3,3,42,394.64,24,6,0],[0,8,18,585,7,2,18],[10,1,82,1022.62,60,5,0],[0,0,151,1511.86,121,14,0],[4,11,18,516,9,2,18],[10,7,25,762,13,2,0],[2,6,37,1259,19,2,15],[4,8,20,722,12,2,20],[8,6,39,758,24,2,10],[9,10,31,624,21,3,0],[4,12,11,404,8,1,0],[0,12,14,483,9,1,0],[8,11,15,648,10,0,15],[9,8,32,841,20,2,32],[10,9,11,213,8,1,11],[2,11,13,458,8,3,13],[5,5,57,378.89,49,5,0],[7,8,17,452,7,2,17],[8,0,95,787.01,73,5,0],[8,8,20,448,16,1,20],[11,8,14,333,8,1,14],[7,2,107,698.45,92,4,0],[9,0,102,904.83,83,5,0],[4,10,29,824,12,1,0],[0,2,165,1281.88,128,16,0],[5,4,52,798.16,31,7,0],[6,8,15,485,9,1,15],[5,2,186,1475.07,147,12,0],[7,6,43,1066,28,3,21],[6,2,164,1330.58,128,12,0],[4,4,58,942.68,34,3,0],[0,9,12,242,6,3,12],[5,6,44,1358,24,6,19],[6,6,32,732,22,6,13],[1,4,43,578.53,25,4,0],[7,4,31,346.11,22,5,0],[11,12,15,425,11,1,0],[10,10,24,614,12,3,0],[3,6,43,1220,22,4,16],[10,2,108,797.51,92,10,0],[0,1,115,1360.32,80,8,0],[10,8,20,455,10,2,20],[4,1,119,1239.94,85,13,0],[1,6,27,1138,17,1,19],[3,2,166,1194.93,130,18,0],[5,1,135,1502.1,88,19,0],[11,10,24,566,14,1,0],[4,0,156,1488.93,113,15,0],[6,3,34,382.92,22,3,0],[7,10,21,458,13,1,0],[4,5,54,371.16,46,5,0],[0,5,44,268.35,38,2,0],[7,3,20,153.63,17,0,0],[2,2,141,1160.46,113,16,0],[0,3,61,478.18,35,6,0],[4,3,75,727.94,40,10,0],[8,1,86,894.47,62,5,0],[11,1,86,964.68,71,6,0],[6,7,25,620,14,3,0],[5,3,46,375.29,27,3,0],[9,1,73,839.08,56,2,0],[7,7,25,606,13,1,0],[10,11,16,471,13,0,16],[6,1,103,1273.71,75,9,0],[3,12,10,344,6,1,0],[4,7,17,508,14,1,0],[11,5,32,206.46,29,3,0],[7,1,88,777.28,65,4,0],[1,0,148,1833.56,113,17,0],[5,7,32,932,11,2,0],[11,11,12,290,8,1,12],[8,3,24,173.57,17,1,0],[6,5,47,350.55,41,6,0],[11,6,37,901,24,0,14],[1,5,46,282.97,42,3,0],[9,3,33,260.56,23,2,0],[7,5,25,186.76,20,0,0],[2,7,22,672,12,3,0],[3,7,26,845,12,2,0],[0,10,19,467,10,2,0],[0,4,51,788.25,32,5,0],[2,10,12,322,8,0,0],[2,0,152,1494.95,114,21,0],[1,7,19,547,11,5,0],[3,0,166,1667.57,122,17,0],[2,5,44,285.72,35,6,0],[3,5,52,396.35,40,4,0],[7,12,12,249,7,0,0],[0,6,34,1032,14,3,9],[2,12,11,315,5,1,0],[2,1,130,1463.7,100,17,0],[1,11,17,546,8,1,17],[4,2,194,1472.93,147,15,0],[1,9,13,748,11,1,13],[9,11,13,315,8,4,13],[3,1,125,1522.17,91,3,0],[9,2,96,642.7,82,4,0],[10,12,15,392,11,0,0],[3,11,6,151,4,0,6],[5,12,10,224,7,0,0],[4,6,44,1198,25,7,16],[11,4,26,322.14,16,3,0],[8,10,15,291,9,1,0],[8,2,111,737.18,92,7,0],[5,10,23,662,9,1,0],[6,4,47,635.25,27,4,0],[9,4,32,419.82,22,1,0],[10,5,26,185.87,24,2,0],[3,4,47,651.09,30,4,0],[10,0,106,1051.7,92,3,0],[6,12,14,423,8,4,0],[5,0,135,1510.49,108,13,0],[8,4,24,249.54,18,1,0],[5,11,14,423,9,1,14],[11,9,15,382,11,1,15],[1,8,23,511,16,3,23],[2,3,42,450.75,28,2,0],[5,8,18,520,11,1,18],[9,6,37,942,22,6,18],[2,4,41,590.63,27,3,0],[11,0,83,755.18,69,7,0],[7,11,17,451,10,1,17],[1,3,34,339,20,3,0],[10,4,36,478.42,17,1,0],[10,3,31,270.75,20,0,0],[0,7,25,715,16,2,0],[6,0,129,1379.8,92,13,0],[11,3,20,163.38,14,3,0],[7,0,97,703.31,78,10,0],[1,2,160,1303.35,137,11,0],[11,2,100,723.31,84,8,0],[3,8,17,532,6,2,17],[11,7,28,762,16,4,0],[1,12,7,453,3,1,0]],"OFF":[[4,6,0,65],[0,7,1,11],[2,2,0,56],[0,8,1,3],[0,1,0,24],[5,3,2,7],[2,8,1,2],[2,7,1,17],[1,6,0,160],[4,1,1,2],[4,2,1,2],[2,6,1,37],[0,0,1,1],[1,7,0,69],[0,4,1,30],[4,4,0,59],[0,5,1,29],[0,3,2,63],[4,1,2,3],[3,3,2,21],[0,1,1,3],[3,6,0,80],[2,6,0,210],[2,3,0,119],[4,4,2,28],[2,0,2,15],[3,1,2,7],[1,4,0,130],[3,2,2,8],[1,5,0,158],[5,8,2,5],[3,8,0,14],[1,0,2,8],[2,5,0,233],[3,0,2,2],[5,5,2,27],[0,7,2,40],[2,4,0,165],[0,4,2,81],[5,0,2,5],[0,8,0,43],[5,1,0,7],[0,6,2,107],[5,0,0,9],[4,0,0,4],[4,3,0,22],[3,1,1,2],[2,7,0,128],[1,2,1,3],[4,2,0,13],[1,0,0,22],[1,3,1,13],[3,7,2,9],[5,6,1,9],[3,2,1,2],[3,5,2,27],[5,7,1,6],[0,3,0,103],[4,1,0,8],[3,6,2,30],[4,8,1,2],[5,1,2,4],[2,1,1,8],[3,1,0,8],[5,8,0,13],[5,4,1,8],[1,0,1,3],[5,5,1,15],[0,5,2,121],[2,0,1,5],[3,4,1,6],[3,5,1,10],[5,6,0,61],[1,3,2,47],[4,7,1,1],[5,7,0,22],[3,0,0,5],[4,6,1,13],[0,2,0,40],[1,7,1,10],[1,2,2,17],[3,7,0,34],[0,0,0,17],[5,7,2,15],[3,6,1,6],[5,4,2,37],[5,3,1,5],[3,7,1,2],[2,2,2,28],[5,6,2,37],[4,8,0,8],[2,2,1,9],[4,8,2,3],[2,5,1,41],[1,8,0,43],[2,3,2,55],[2,4,1,27],[4,5,0,76],[5,1,1,2],[2,1,2,16],[1,5,2,105],[0,2,1,9],[2,8,0,44],[0,3,1,14],[3,4,0,42],[5,2,1,2],[1,7,2,44],[4,3,1,5],[3,5,0,69],[3,3,1,6],[1,4,2,82],[4,5,2,35],[3,4,2,19],[0,2,2,25],[4,0,2,4],[0,6,0,214],[1,6,2,88],[4,7,2,14],[1,2,0,50],[0,7,0,80],[1,3,0,75],[5,2,0,23],[1,8,2,13],[3,8,2,5],[5,3,0,27],[2,6,2,114],[0,0,2,7],[0,8,2,22],[5,2,2,7],[1,6,1,29],[3,2,0,13],[2,3,1,18],[2,4,2,94],[1,1,1,4],[4,6,2,42],[3,3,0,35],[2,7,2,45],[0,1,2,17],[0,5,0,226],[1,1,0,31],[2,5,2,125],[2,1,0,28],[2,8,2,30],[5,4,0,66],[1,4,1,10],[4,5,1,11],[4,2,2,4],[5,5,0,69],[1,5,1,24],[4,4,1,10],[4,0,1,1],[0,4,0,161],[1,1,2,11],[4,3,2,16],[4,7,0,37],[0,6,1,29],[2,0,0,29],[1,8,1,7]],"ING":[[7,2,2,8],[7,3,0,23],[3,0,1,5],[2,3,1,13],[4,0,0,22],[6,2,0,13],[0,2,0,36],[5,2,0,16],[2,1,2,12],[2,1,1,2],[4,3,0,32],[4,2,2,9],[6,2,1,1],[4,1,1,1],[6,2,2,10],[0,3,2,51],[4,0,2,20],[7,1,2,1],[7,2,1,2],[4,3,1,3],[6,3,2,20],[3,0,2,40],[0,2,1,14],[1,1,1,1],[2,2,2,35],[1,1,2,6],[6,0,2,13],[0,2,2,22],[6,0,1,3],[7,2,0,10],[2,0,0,59],[6,1,2,3],[0,1,0,5],[1,3,0,46],[3,3,2,58],[5,2,1,4],[7,0,2,18],[1,3,1,4],[6,3,0,33],[2,0,2,52],[2,0,1,3],[6,3,1,1],[2,2,1,2],[6,0,0,19],[6,1,0,7],[7,3,2,29],[5,3,1,5],[3,2,0,33],[1,1,0,6],[6,1,1,1],[3,0,0,38],[7,0,0,17],[0,0,1,8],[1,2,0,18],[0,0,2,37],[7,3,1,3],[2,3,0,68],[3,3,1,10],[5,0,0,20],[5,1,0,6],[1,0,0,23],[4,2,1,4],[1,2,2,21],[3,1,0,8],[2,1,0,10],[0,3,0,56],[3,2,2,30],[0,0,0,36],[5,3,0,42],[5,0,1,6],[5,0,2,28],[4,1,2,4],[2,3,2,66],[4,2,0,14],[5,1,2,2],[3,3,0,52],[1,2,1,2],[1,0,1,2],[7,1,0,6],[1,0,2,28],[0,1,1,2],[5,3,2,38],[4,3,2,25],[2,2,0,32],[7,0,1,2],[4,1,0,2],[0,3,1,8],[1,3,2,34],[3,1,2,3],[5,2,2,19],[0,1,2,10],[3,2,1,2]],"SS":[[6,1,28],[7,3,27],[11,4,13],[10,5,20],[6,2,30],[7,2,68],[11,0,71],[11,3,17],[9,0,58],[8,0,53],[10,4,16],[9,5,13],[8,1,61],[11,1,54],[9,4,16],[7,5,22],[11,2,57],[10,2,68],[6,3,9],[9,3,18],[7,4,20],[10,3,20],[8,4,20],[7,1,43],[10,0,67],[8,5,15],[6,4,6],[8,3,23],[9,1,59],[8,2,85],[6,5,8],[9,2,66],[6,0,32],[7,0,59],[11,5,22],[10,1,48]],"SHIP":[[9,0,2941,193,162,160],[5,1,106,37,0,0],[8,0,2861,199,196,148],[4,1,88,31,0,0],[10,0,2920,206,176,173],[1,1,92,36,0,0],[6,1,80,22,0,0],[0,1,84,32,0,0],[10,1,65,19,0,0],[3,1,88,30,0,0],[4,0,2724,169,194,156],[2,1,102,37,0,0],[11,0,2898,200,157,154],[3,0,2693,180,166,166],[2,0,2685,182,141,152],[0,0,2598,167,165,151],[1,0,2640,184,160,148],[5,0,2739,202,186,135],[11,1,69,18,0,0],[9,1,59,20,0,0],[7,1,67,28,0,0],[8,1,72,26,0,0],[7,0,2848,194,175,156],[6,0,2783,184,194,161]],"SM":[[11,0,1,1,1,68,0],[7,0,2,1,1,42,1],[8,0,2,1,0,5,0],[8,0,1,0,0,439,3],[8,2,0,1,0,9,0],[8,0,0,0,0,2079,20],[7,0,1,1,1,44,2],[1,2,1,1,0,2,0],[11,2,0,1,1,22,0],[10,2,1,1,1,3,0],[0,1,0,0,0,259,1],[9,0,1,1,1,54,2],[5,1,1,1,0,68,0],[1,0,2,1,0,35,2],[0,1,1,1,0,36,4],[7,1,2,1,1,3,0],[0,0,2,1,0,16,2],[10,2,0,1,0,8,0],[2,0,1,0,0,418,3],[9,1,0,0,0,405,5],[0,2,0,1,0,13,0],[7,0,2,1,0,3,0],[11,2,1,1,0,2,0],[3,2,0,1,0,21,2],[3,1,1,1,0,60,2],[10,0,1,1,0,9,0],[9,1,2,1,1,1,0],[5,0,2,1,0,43,0],[9,2,1,1,0,1,0],[10,0,1,1,1,63,0],[10,2,0,1,1,27,0],[6,1,1,1,0,73,6],[2,2,1,1,0,2,1],[6,1,0,0,0,381,3],[10,0,2,1,1,27,0],[7,2,0,1,1,29,0],[4,2,1,1,0,2,0],[4,2,0,1,0,23,0],[7,2,1,1,1,4,0],[0,0,1,1,0,14,0],[11,0,2,1,0,6,0],[1,0,1,0,0,398,6],[8,0,2,1,1,28,0],[3,0,2,1,0,34,4],[7,2,0,1,0,7,0],[1,1,1,1,0,68,3],[11,1,1,1,0,9,0],[5,0,1,0,0,416,7],[1,0,0,0,0,1969,20],[1,2,0,1,0,27,0],[5,0,1,1,0,53,3],[6,0,0,0,0,2053,14],[2,0,0,0,0,1979,26],[11,0,2,1,1,26,2],[6,0,1,1,0,54,5],[3,1,0,0,0,350,2],[1,1,2,1,0,3,0],[2,0,1,1,0,59,3],[5,1,0,0,0,386,7],[8,2,1,1,1,1,0],[11,0,1,1,0,10,0],[8,1,1,1,0,7,0],[0,2,1,1,0,1,0],[6,2,0,1,0,38,5],[9,1,1,1,1,51,3],[9,0,0,0,0,2128,16],[11,1,0,0,0,381,5],[8,2,0,1,1,26,0],[6,0,1,0,0,403,6],[10,1,1,1,0,12,1],[6,1,2,1,0,7,1],[0,0,0,0,0,2202,14],[10,0,1,0,0,438,6],[3,2,1,1,0,1,0],[5,0,0,0,0,2021,14],[7,1,1,1,0,11,0],[8,1,2,1,0,1,0],[6,0,2,1,0,40,1],[0,0,1,0,0,306,5],[8,1,0,0,0,413,3],[5,2,0,1,0,38,6],[1,0,1,1,0,50,4],[10,1,1,1,1,50,1],[10,0,0,0,0,2125,25],[9,0,1,1,0,8,0],[2,1,1,1,0,50,2],[4,0,2,1,0,36,2],[9,2,0,1,0,5,0],[8,1,1,1,1,57,3],[2,1,0,0,0,351,6],[11,1,1,1,1,43,0],[9,2,1,1,1,1,0],[10,0,2,1,0,9,1],[3,0,1,0,0,441,5],[5,1,2,1,0,4,0],[10,1,0,0,0,388,3],[8,0,1,1,1,54,1],[11,0,1,0,0,449,8],[7,1,0,0,0,376,5],[11,0,0,0,0,2104,14],[9,1,1,1,0,12,0],[9,0,2,1,1,35,1],[6,2,1,1,0,8,0],[10,1,2,1,1,2,0],[9,0,1,0,0,432,2],[2,2,0,1,0,24,3],[9,2,0,1,1,21,0],[5,2,1,1,0,2,0],[2,1,2,1,0,4,0],[2,0,2,1,0,41,1],[4,0,0,0,0,2028,19],[8,1,2,1,1,2,0],[8,0,1,1,0,8,0],[7,1,1,1,1,64,1],[4,0,1,1,0,59,3],[1,1,0,0,0,340,3],[3,1,2,1,0,1,0],[4,0,1,0,0,415,2],[7,0,0,0,0,2077,10],[3,0,0,0,0,1983,14],[9,0,2,1,0,8,0],[7,0,1,1,0,11,1],[4,1,1,1,0,65,4],[11,2,0,1,0,4,0],[7,0,1,0,0,419,7],[3,0,1,1,0,56,1],[4,1,0,0,0,378,6]],"CAN":[[0,2,0,22],[2,3,0,22],[0,5,0,16],[1,4,0,3],[1,3,1,1],[2,2,1,1],[1,6,0,3],[0,3,1,11],[2,4,1,5],[2,0,0,36],[0,5,1,3],[1,2,0,3],[0,6,0,25],[1,1,1,7],[0,1,1,10],[2,0,1,8],[2,6,0,14],[0,1,0,25],[0,4,0,19],[0,0,0,35],[1,2,1,1],[0,2,1,2],[1,0,1,5],[1,0,0,5],[0,4,1,3],[0,3,0,18],[2,2,0,11],[2,1,0,20],[0,6,1,6],[0,0,1,17],[1,6,1,3],[1,1,0,3],[1,3,0,3],[2,5,1,1],[2,1,1,5],[1,4,1,1],[2,5,0,13],[2,4,0,16],[1,5,0,3]],"OUT":[[1,1,244],[3,0,2],[2,0,5],[2,1,146],[0,1,315],[1,0,11],[0,0,8],[3,1,117]]};
+const C = {s1:'#338ced', s2:'#e76624', base:'#8b95a7', ink:'#efefef', ink2:'#9c9c9c', grid:'#303030', axis:'#474747', surf:'#191919', good:'#53c556', bad:'#eb6263'};
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const f1 = n => (Math.round(n*10)/10).toFixed(1);
+const pc = (n,d) => d ? 100*n/d : 0;
+const sum = (rows,i) => rows.reduce((a,r)=>a+r[i],0);
+function compact(n){ const a=Math.abs(n); if(a>=1e6) return (n/1e6).toFixed(2).replace(/\.?0+$/,'')+'M'; if(a>=1e3) return (n/1e3).toFixed(a>=1e4?0:1).replace(/\.0$/,'')+'K'; return String(Math.round(n)); }
+function niceStep(raw){ const p=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p; }
+function niceRange(min,max,zero){
+  if(zero) min=Math.min(0,min);
+  if(max===min){ max=min+1; }
+  const pad=(max-min)*(zero?0.05:0.18);
+  const step=niceStep((max-min+pad)/4);
+  const lo=zero?0:Math.floor((min-pad)/step)*step, hi=Math.ceil((max+pad)/step)*step;
+  return {lo,hi,step};
+}
+// ---------- tooltip ----------
+const tip = document.getElementById('tip');
+function showTip(e, html){
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX+14, y = e.clientY+14;
+  if(x+w > innerWidth-8) x = e.clientX-w-14;
+  if(y+h > innerHeight-8) y = e.clientY-h-14;
+  tip.style.left = x+'px'; tip.style.top = y+'px';
+}
+function hideTip(){ tip.style.opacity = 0; }
+document.addEventListener('mousemove', e=>{
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if(t) showTip(e, t.getAttribute('data-tip')); else if(!e.target.classList || !e.target.classList.contains('hit')) hideTip();
+});
+const tipRows = (title, rows) => `<div class="t">${esc(title)}</div>` + rows.map(r=>`<div class="r"><span>${r.c?`<span class="sw" style="background:${r.c}"></span>`:''}${esc(r.k)}</span><b>${esc(r.v)}</b></div>`).join('');
+const legend = ss => ss.length>1 ? `<div class="legend">${ss.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
+
+// ---------- line chart (categorical x) ----------
+function mountLine(el, cfg){
+  const W=720,H=290,ml=54,mr=22,mt=16,mb=30, pw=W-ml-mr, ph=H-mt-mb, n=cfg.labels.length;
+  const all=cfg.series.flatMap(s=>s.vals);
+  const R=niceRange(Math.min(...all),Math.max(...all),cfg.zero);
+  const X=i=>ml+i*pw/(n-1), Y=v=>mt+ph*(1-(v-R.lo)/(R.hi-R.lo));
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.aria||'Line chart')}">`;
+  for(let v=R.lo; v<=R.hi+1e-9; v+=R.step){ const y=Y(v); s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${v===R.lo?C.axis:C.grid}"/><text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${C.ink2}">${cfg.fmtY(v)}</text>`; }
+  cfg.labels.forEach((l,i)=>{ s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="${C.ink2}">${l}</text>`; });
+  if(cfg.mark!=null){ const x=X(cfg.mark); s+=`<line x1="${x}" y1="${mt}" x2="${x}" y2="${mt+ph}" stroke="${C.ink2}" stroke-dasharray="4 4"/><text x="${x+6}" y="${mt+11}" font-size="11" fill="${C.ink2}">${esc(cfg.markLabel||'Go-live')}</text>`; }
+  cfg.series.forEach(se=>{
+    s+=`<path d="${se.vals.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const l=se.vals.length-1; s+=`<circle cx="${X(l)}" cy="${Y(se.vals[l])}" r="4" fill="${se.color}" stroke="${C.surf}" stroke-width="2"/>`;
+  });
+  s+=`<g class="hov"></g><rect class="hit" x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
+  el.innerHTML=legend(cfg.series)+s;
+  const svg=el.querySelector('svg'), hov=el.querySelector('.hov'), hit=el.querySelector('.hit');
+  hit.addEventListener('mousemove',e=>{
+    const rc=svg.getBoundingClientRect(), x=(e.clientX-rc.left)*W/rc.width;
+    const i=Math.max(0,Math.min(n-1,Math.round((x-ml)/(pw/(n-1)))));
+    let g=`<line x1="${X(i)}" y1="${mt}" x2="${X(i)}" y2="${mt+ph}" stroke="${C.ink2}"/>`;
+    cfg.series.forEach(se=>{ g+=`<circle cx="${X(i)}" cy="${Y(se.vals[i])}" r="4" fill="${se.color}" stroke="${C.surf}" stroke-width="2"/>`; });
+    hov.innerHTML=g;
+    showTip(e, tipRows(cfg.labels[i], cfg.series.map(se=>({c:se.color,k:se.name,v:(cfg.fmtTip||cfg.fmtY)(se.vals[i])}))));
+  });
+  hit.addEventListener('mouseleave',()=>{hov.innerHTML='';hideTip();});
+}
+
+// ---------- vertical columns (single or grouped) ----------
+function mountCols(el, cfg){
+  const W=720,H=270,ml=54,mr=14,mt=22,mb=38, pw=W-ml-mr, ph=H-mt-mb, n=cfg.labels.length, k=cfg.series.length;
+  const all=cfg.series.flatMap(s=>s.vals);
+  const R=niceRange(0,Math.max(...all,0),true), Y=v=>mt+ph*(1-(v-R.lo)/(R.hi-R.lo));
+  const slot=pw/n, bw=Math.min(34, (slot*0.7)/k), gap=2, gw=bw*k+gap*(k-1);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.aria||'Column chart')}">`;
+  for(let v=R.lo; v<=R.hi+1e-9; v+=R.step){ const y=Y(v); s+=`<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="${v===R.lo?C.axis:C.grid}"/><text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${C.ink2}">${cfg.fmtY(v)}</text>`; }
+  cfg.labels.forEach((l,i)=>{
+    const x0=ml+slot*i+(slot-gw)/2;
+    cfg.series.forEach((se,j)=>{
+      const v=se.vals[i], x=x0+j*(bw+gap), y=Y(v), h=mt+ph-y, r=Math.min(4,h);
+      if(h>0.5) s+=`<path d="M${x},${mt+ph} V${y+r} A${r},${r} 0 0 1 ${x+r},${y} H${x+bw-r} A${r},${r} 0 0 1 ${x+bw},${y+r} V${mt+ph} Z" fill="${se.color}"/>`;
+      if(cfg.labelVals) s+=`<text x="${x+bw/2}" y="${y-6}" text-anchor="middle" font-size="11.5" fill="${C.ink}">${cfg.fmtVal(v)}</text>`;
+    });
+    s+=`<text x="${ml+slot*i+slot/2}" y="${H-mb+18}" text-anchor="middle" font-size="11.5" fill="${C.ink2}">${esc(l)}</text>`;
+    s+=`<rect x="${ml+slot*i}" y="${mt}" width="${slot}" height="${ph+mb}" fill="transparent" data-tip="${esc(tipRows(l, cfg.series.map(se=>({c:cfg.series.length>1?se.color:null,k:se.name,v:(cfg.fmtTip||cfg.fmtVal||cfg.fmtY)(se.vals[i])}))))}"/>`;
+  });
+  if(cfg.mark!=null){ const x=ml+slot*cfg.mark; s+=`<line x1="${x}" y1="${mt-6}" x2="${x}" y2="${mt+ph}" stroke="${C.ink2}" stroke-dasharray="4 4"/><text x="${x+6}" y="${mt-8}" font-size="11" fill="${C.ink2}">${esc(cfg.markLabel||'Go-live')}</text>`; }
+  el.innerHTML=legend(cfg.series)+s+'</svg>';
+}
+
+// ---------- horizontal bars (single or grouped) ----------
+function mountBarsH(el, cfg){
+  const k=cfg.series.length, barH=k>1?15:22, gap=2, rowPad=12, rowH=barH*k+gap*(k-1)+rowPad;
+  const W=720, labW=cfg.labW||150, right=cfg.right||80, top=4, H=top+cfg.rows.length*rowH+6, pw=W-labW-right;
+  const max=(Math.max(...cfg.rows.flatMap(r=>r.vals),0) || 1)*1.15;
+  const sc=v=>Math.max(v/max*pw,0);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.aria||'Bar chart')}">`;
+  cfg.rows.forEach((r,i)=>{
+    const y0=top+i*rowH+rowPad/2;
+    s+=`<text x="${labW-10}" y="${y0+(barH*k+gap*(k-1))/2+4}" text-anchor="end" font-size="12" fill="${C.ink}">${esc(r.label)}</text>`;
+    r.vals.forEach((v,j)=>{
+      const y=y0+j*(barH+gap), w=sc(v), rr=Math.min(4,w);
+      if(w>0.5) s+=`<path d="M${labW},${y} H${labW+w-rr} A${rr},${rr} 0 0 1 ${labW+w},${y+rr} V${y+barH-rr} A${rr},${rr} 0 0 1 ${labW+w-rr},${y+barH} H${labW} Z" fill="${cfg.series[j].color}"/>`;
+      s+=`<text x="${labW+w+7}" y="${y+barH/2+4}" font-size="11.5" fill="${C.ink}">${cfg.fmt(v)}</text>`;
+    });
+    if(r.note) s+=`<text x="${W-2}" y="${y0+(barH*k+gap*(k-1))/2+4}" text-anchor="end" font-size="12" font-weight="600" fill="${r.noteColor||C.ink}">${esc(r.note)}</text>`;
+    s+=`<rect x="0" y="${top+i*rowH}" width="${W}" height="${rowH}" fill="transparent" data-tip="${esc(r.tip||'')}"/>`;
+  });
+  s+=`<line x1="${labW}" y1="${top}" x2="${labW}" y2="${H-4}" stroke="${C.axis}"/></svg>`;
+  el.innerHTML=legend(cfg.series)+s;
+}
+
+// ---------- filters ----------
+function seg(id, opts, key, state, onChange){
+  const el=document.getElementById(id);
+  el.innerHTML=opts.map(o=>`<button type="button" data-v="${o.v}" aria-pressed="${o.v===state[key]}">${esc(o.t)}</button>`).join('');
+  el.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; state[key]=Number(b.dataset.v); el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); onChange(); });
+}
+const delta = (v,good) => `<span class="${good?'up':'down'}">${v}</span>`;
+
+// REQ [month, subType, n, hoursSum, fcr, reopen, referred]  OFF [subType, daysToShip+6, period, n]  ING [ingredient, resolution, period, n]
+// SS [month, subType, n]  SHIP [month, addressNearShip, shipments, delayed, skipped, rescheduled]
+const state = {type:-1};
+const MLAB = D.months, GO = 6, isBase = m=>m<=5, isPost = m=>m>=7, NB = 6, NP = 5;
+const reqF = () => D.REQ.filter(r => state.type<0 || (state.type===0 ? r[1]<D.nAm : r[1]>=D.nAm));
+const monthSum = (rows,i) => D.months.map((_,m)=>sum(rows.filter(r=>r[0]===m),i));
+const avgM = (vals,test) => { const x=vals.filter((_,m)=>test(m)); return x.reduce((a,b)=>a+b,0)/x.length; };
+const OFFL = ['D-6','D-5','D-4','D-3','D-2','D-1','D0','D+1','D+2'];
+
+function render(){
+  const rq = reqF(), cnt = monthSum(rq,2), amRows = D.REQ.filter(r=>r[1]<D.nAm), inRows = D.REQ.filter(r=>r[1]>=D.nAm);
+  const cb = avgM(cnt,isBase), cp = avgM(cnt,isPost), dch = (cp-cb)/cb*100;
+  const offAm = per => D.OFF.filter(r=>r[2]===per);
+  const near = per => { const x=offAm(per); return pc(sum(x.filter(r=>r[1]>=3&&r[1]<=6),3), sum(x,3)); };
+  const ssPost = sum(D.SS.filter(r=>isPost(r[0])),2), amPost = sum(amRows.filter(r=>isPost(r[0])),2);
+  const hrs = test => { const x=rq.filter(r=>test(r[0])); return sum(x,2)? sum(x,3)/sum(x,2):0; };
+  const shipRate = nr => { const x=D.SHIP.filter(r=>r[1]===nr); return pc(sum(x,3),sum(x,2)); };
+  const medShare = pc(sum(inRows,6), sum(inRows,2));
+  const hb=hrs(isBase), hp=hrs(isPost);
+
+  document.getElementById('tiles').innerHTML =
+   `<div class="tile hero"><div class="lab">Average agent-handled requests per month, post-implementation (Aug&ndash;Dec)</div><div class="val">${fmt(cp)}</div><div class="delta"><span class="${dch<=0?'up':'down'}">${dch<=0?'&#9660; ':'&#9650; +'}${f1(dch)}%</span> vs baseline ${fmt(cb)} per month</div></div>
+    <div class="tile"><div class="lab">Amendments within 3 days before shipment</div><div class="val">${f1(near(2))}%</div><div class="delta">Baseline ${f1(near(0))}%</div></div>
+    <div class="tile"><div class="lab">Amendments done by self-service</div><div class="val">${f1(pc(ssPost,ssPost+amPost))}%</div><div class="delta">Aug&ndash;Dec, share of all amendments</div></div>
+    <div class="tile"><div class="lab">Avg resolution time</div><div class="val">${f1(hp)} h</div><div class="delta"><span class="${hp<=hb?'up':'down'}">${hp<=hb?'&#9660; ':'&#9650; +'}${f1(hp-hb)} h</span> vs baseline ${f1(hb)} h</div></div>
+    <div class="tile"><div class="lab">Delayed shipments after a late address change</div><div class="val">${f1(shipRate(1))}%</div><div class="delta">vs ${f1(shipRate(0))}% for other shipments</div></div>
+    <div class="tile"><div class="lab">Inquiries referred to a healthcare professional</div><div class="val">${f1(medShare)}%</div><div class="delta">Medical and safety queries are not answered by agents</div></div>`;
+
+  const x = D.OFF.filter(r=>true); const share3 = near(0);
+  document.getElementById('insight').innerHTML = `${f1(near(0))}% of amendment requests arrive in the 3 days before a shipment, and a delivery is delayed ${f1(shipRate(1))}% of the time when the address changes that late, against ${f1(shipRate(0))}% otherwise. After go-live, self-service handles ${f1(pc(ssPost,ssPost+amPost))}% of amendments, in line with the drop in agent-handled volume.`;
+
+  // 1 monthly
+  const series = [];
+  if(state.type!==1) series.push({name:'Amendments',color:C.s1,vals:monthSum(D.REQ.filter(r=>r[1]<D.nAm),2)});
+  if(state.type!==0) series.push({name:'Ingredient inquiries',color:C.s2,vals:monthSum(D.REQ.filter(r=>r[1]>=D.nAm),2)});
+  mountLine(document.getElementById('cMonth'), {labels:MLAB, mark:GO, markLabel:'Go-live (Jul)', zero:true, aria:'Agent-handled requests by month', series, fmtY:v=>fmt(v), fmtTip:v=>fmt(v)});
+
+  // 2 offsets
+  const offV = per => OFFL.map((_,o)=>sum(D.OFF.filter(r=>r[1]===o&&r[2]===per),3)/(per===0?NB:NP));
+  mountCols(document.getElementById('cOffset'), {labels:OFFL, fmtY:v=>fmt(v), aria:'Amendment requests by days from shipment',
+    series:[{name:'Baseline (Jan-Jun)',color:C.base,vals:offV(0)},{name:'Post-implementation (Aug-Dec)',color:C.s1,vals:offV(2)}], fmtVal:v=>f1(v), fmtTip:v=>f1(v)+' per month'});
+
+  // 3 self-service
+  mountLine(document.getElementById('cSelf'), {labels:MLAB, mark:GO, markLabel:'Go-live (Jul)', zero:true, aria:'Agent versus self-service amendments',
+    series:[{name:'Agent-handled amendments',color:C.s1,vals:monthSum(amRows,2)},{name:'Self-service amendments',color:C.s2,vals:D.months.map((_,m)=>sum(D.SS.filter(r=>r[0]===m),2))}], fmtY:v=>fmt(v), fmtTip:v=>fmt(v)});
+
+  // 4 sub-types
+  const subs = D.sub.slice(0,D.nAm).map((name,i)=>({name, b:sum(D.REQ.filter(r=>r[1]===i&&isBase(r[0])),2)/NB, p:sum(D.REQ.filter(r=>r[1]===i&&isPost(r[0])),2)/NP}));
+  mountBarsH(document.getElementById('cSub'), {labW:170, right:20, fmt:v=>f1(v), aria:'Amendment requests by sub-type',
+    series:[{name:'Baseline (Jan-Jun)',color:C.base},{name:'Post-implementation (Aug-Dec)',color:C.s1}],
+    rows:subs.map(s=>({label:s.name, vals:[s.b,s.p], tip:tipRows(s.name,[{k:'Baseline per month',v:f1(s.b)},{k:'Post per month',v:f1(s.p)}])}))});
+
+  // 5 shipping
+  const sr = (nr,test) => { const y=D.SHIP.filter(r=>r[1]===nr&&test(r[0])); return pc(sum(y,3),sum(y,2)); };
+  mountCols(document.getElementById('cShip'), {labels:['Address changed within 2 days of ship date','All other shipments'], labelVals:true, fmtVal:v=>f1(v)+'%', fmtY:v=>Math.round(v)+'%', aria:'Delivery issue rate',
+    series:[{name:'Baseline (Jan-Jun)',color:C.base,vals:[sr(1,isBase),sr(0,isBase)]},{name:'Post-implementation (Aug-Dec)',color:C.s1,vals:[sr(1,isPost),sr(0,isPost)]}]});
+
+  // 6 ingredients
+  const totI = sum(D.ING,3);
+  const ing = D.ing.map((name,i)=>({name, v:pc(sum(D.ING.filter(r=>r[0]===i),3),totI)})).sort((a,b)=>b.v-a.v);
+  mountBarsH(document.getElementById('cIng'), {labW:170, right:20, fmt:v=>f1(v)+'%', aria:'Ingredient inquiries by ingredient',
+    series:[{name:'Share of inquiries',color:C.s1}], rows:ing.map(s=>({label:s.name, vals:[s.v], tip:tipRows(s.name,[{k:'Share of inquiries',v:f1(s.v)+'%'}])}))});
+
+  // 7 resolution types
+  const tb = sum(D.ING.filter(r=>r[2]===0),3), tp = sum(D.ING.filter(r=>r[2]===2),3);
+  const rs = D.res.map((name,i)=>({name, b:pc(sum(D.ING.filter(r=>r[1]===i&&r[2]===0),3),tb), p:pc(sum(D.ING.filter(r=>r[1]===i&&r[2]===2),3),tp)}));
+  mountBarsH(document.getElementById('cRes'), {labW:230, right:20, fmt:v=>f1(v)+'%', aria:'Resolution type of ingredient inquiries',
+    series:[{name:'Baseline (Jan-Jun)',color:C.base},{name:'Post-implementation (Aug-Dec)',color:C.s1}],
+    rows:rs.map(s=>({label:s.name, vals:[s.b,s.p], tip:tipRows(s.name,[{k:'Baseline share',v:f1(s.b)+'%'},{k:'Post share',v:f1(s.p)+'%'}])}))});
+
+  // 8 hours
+  const hrsM = rows => D.months.map((_,m)=>{ const y=rows.filter(r=>r[0]===m); return sum(y,2)? sum(y,3)/sum(y,2):0; });
+  mountLine(document.getElementById('cHrs'), {labels:MLAB, mark:GO, markLabel:'Go-live (Jul)', aria:'Average resolution time by month',
+    series:[{name:'Amendments',color:C.s1,vals:hrsM(amRows)},{name:'Ingredient inquiries',color:C.s2,vals:hrsM(inRows)}], fmtY:v=>f1(v), fmtTip:v=>f1(v)+' h'});
+
+  // table
+  document.getElementById('tSub').innerHTML = `<caption>Requests by sub-type, whole year</caption><tr><th>Sub-type</th><th>Requests</th><th>Avg hours</th><th>First-contact resolution</th><th>Reopened</th><th>Referred to medical</th></tr>` +
+    D.sub.map((name,i)=>{ const y=D.REQ.filter(r=>r[1]===i), n=sum(y,2); return `<tr><td>${esc(name)}</td><td>${fmt(n)}</td><td>${f1(n?sum(y,3)/n:0)}</td><td>${f1(pc(sum(y,4),n))}%</td><td>${f1(pc(sum(y,5),n))}%</td><td>${f1(pc(sum(y,6),n))}%</td></tr>`; }).join('');
+}
+seg('fType',[{v:-1,t:'All'},{v:0,t:'Amendments'},{v:1,t:'Ingredient inquiries'}],'type',state,render);
+render();
+</script>
+</body>
+</html>
