@@ -84,6 +84,59 @@ html { scroll-behavior: smooth; }
 .back-to-top:hover {
   transform: translateY(-3px);
 }
+  .date-card {
+  position: fixed;
+  top: 80px;            /* lower it if it overlaps your menu bar */
+  left: 16px;
+  width: 64px;
+  text-align: center;
+  background: #fff;
+  color: #111;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  font-family: inherit;
+  z-index: 900;
+}
+.date-card .dc-month {
+  background: #2563eb;  /* match your accent color */
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 0;
+  text-transform: uppercase;
+}
+.date-card .dc-day { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.date-card .dc-weekday { font-size: 11px; padding-bottom: 4px; color: #555; }
+
+@media (max-width: 700px) { .date-card { display: none; } }  /* hide on phones */
+  .date-card {
+  position: fixed;
+  top: 80px;
+  left: 16px;
+  width: 64px;
+  text-align: center;
+  background: #fff;
+  color: #111;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  font-family: inherit;
+  z-index: 900;
+}
+.date-card .dc-month {
+  background: #2563eb;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 0;
+  text-transform: uppercase;
+}
+.date-card .dc-day { font-size: 26px; font-weight: 700; line-height: 1.2; }
+.date-card .dc-weekday { font-size: 11px; padding-bottom: 4px; color: #555; }
+@media (max-width: 700px) { .date-card { display: none; } }
+
+.visitor-counter { margin-top: 24px; font-size: 14px; opacity: 0.8; }
 </style>
 </head>
 <body>
@@ -212,11 +265,20 @@ html { scroll-behavior: smooth; }
     <a class="btn primary" href="mailto:m.elmelegi@gmail.com?subject=Opportunity%20from%20your%20portfolio&body=Hi%2C%0D%0A%0D%0AI%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect.%0D%0A%0D%0AThanks%2C">Email me</a>
 <a class="btn" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&to=m.elmelegi@gmail.com&su=Opportunity%20from%20your%20portfolio&body=Hi%2C%0D%0A%0D%0AI%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect.%0D%0A%0D%0AThanks%2C">Email via Gmail</a>
     <a class="btn ghost" href="https://www.linkedin.com/in/mohamed-kamal-ahmed-97758524/" target="_blank" rel="noopener">LinkedIn</a>
+
+    <p class="visitor-counter">Visitors: <strong id="visitorCount">…</strong></p>
   </div>
 </section>
 
 <footer>&copy; <span id="y"></span> Mohamed Kamal Ahmed</footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+
+<div class="date-card" id="dateCard">
+  <div class="dc-month"></div>
+  <div class="dc-day"></div>
+  <div class="dc-weekday"></div>
+</div>
+
 <button id="backToTop" class="back-to-top" aria-label="Back to top" title="Back to top">&uarr;</button>
 <script>
   const backToTop = document.getElementById('backToTop');
@@ -228,6 +290,34 @@ html { scroll-behavior: smooth; }
   backToTop.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+</script>
+
+<script>
+  (function () {
+    const d = new Date();
+    const card = document.getElementById('dateCard');
+    card.querySelector('.dc-month').textContent = d.toLocaleDateString('en-GB', { month: 'short' });
+    card.querySelector('.dc-day').textContent = d.getDate();
+    card.querySelector('.dc-weekday').textContent = d.toLocaleDateString('en-GB', { weekday: 'long' });
+  })();
+</script>
+
+<script>
+  (function () {
+    const ns = 'mkahmed-portfolio-2026';   // change to something unique, lowercase, no spaces
+    const key = 'visits';
+    const el = document.getElementById('visitorCount');
+    const seen = localStorage.getItem('counted');
+    const url = 'https://api.counterapi.dev/v1/' + ns + '/' + key + (seen ? '' : '/up');
+
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        el.textContent = data.count;
+        localStorage.setItem('counted', '1');
+      })
+      .catch(() => { el.closest('.visitor-counter').style.display = 'none'; });
+  })();
 </script>
 </body>
 </html>
