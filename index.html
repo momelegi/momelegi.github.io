@@ -84,59 +84,9 @@ html { scroll-behavior: smooth; }
 .back-to-top:hover {
   transform: translateY(-3px);
 }
-  .date-card {
-  position: fixed;
-  top: 80px;            /* lower it if it overlaps your menu bar */
-  left: 16px;
-  width: 64px;
-  text-align: center;
-  background: #fff;
-  color: #111;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  font-family: inherit;
-  z-index: 900;
-}
-.date-card .dc-month {
-  background: #2563eb;  /* match your accent color */
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 0;
-  text-transform: uppercase;
-}
-.date-card .dc-day { font-size: 26px; font-weight: 700; line-height: 1.2; }
-.date-card .dc-weekday { font-size: 11px; padding-bottom: 4px; color: #555; }
-
-@media (max-width: 700px) { .date-card { display: none; } }  /* hide on phones */
-  .date-card {
-  position: fixed;
-  top: 80px;
-  left: 16px;
-  width: 64px;
-  text-align: center;
-  background: #fff;
-  color: #111;
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  font-family: inherit;
-  z-index: 900;
-}
-.date-card .dc-month {
-  background: #2563eb;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 0;
-  text-transform: uppercase;
-}
-.date-card .dc-day { font-size: 26px; font-weight: 700; line-height: 1.2; }
-.date-card .dc-weekday { font-size: 11px; padding-bottom: 4px; color: #555; }
-@media (max-width: 700px) { .date-card { display: none; } }
-
-.visitor-counter { margin-top: 24px; font-size: 14px; opacity: 0.8; }
+ .meta-info { margin-top: 24px; text-align: left; font-size: 14px; opacity: 0.85; }
+.meta-info p { margin: 4px 0; }
+.visitor-counter { margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -266,18 +216,15 @@ html { scroll-behavior: smooth; }
 <a class="btn" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&to=m.elmelegi@gmail.com&su=Opportunity%20from%20your%20portfolio&body=Hi%2C%0D%0A%0D%0AI%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect.%0D%0A%0D%0AThanks%2C">Email via Gmail</a>
     <a class="btn ghost" href="https://www.linkedin.com/in/mohamed-kamal-ahmed-97758524/" target="_blank" rel="noopener">LinkedIn</a>
 
-    <p class="visitor-counter">Visitors: <strong id="visitorCount">…</strong></p>
+    <div class="meta-info">
+      <p>Date: <strong id="todayDate"></strong></p>
+      <p class="visitor-counter">Visitors: <strong id="visitorCount">…</strong></p>
+    </div>
   </div>
 </section>
 
 <footer>&copy; <span id="y"></span> Mohamed Kamal Ahmed</footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear()</script>
-
-<div class="date-card" id="dateCard">
-  <div class="dc-month"></div>
-  <div class="dc-day"></div>
-  <div class="dc-weekday"></div>
-</div>
 
 <button id="backToTop" class="back-to-top" aria-label="Back to top" title="Back to top">&uarr;</button>
 <script>
@@ -294,17 +241,20 @@ html { scroll-behavior: smooth; }
 
 <script>
   (function () {
-    const d = new Date();
-    const card = document.getElementById('dateCard');
-    card.querySelector('.dc-month').textContent = d.toLocaleDateString('en-GB', { month: 'short' });
-    card.querySelector('.dc-day').textContent = d.getDate();
-    card.querySelector('.dc-weekday').textContent = d.toLocaleDateString('en-GB', { weekday: 'long' });
+    const el = document.getElementById('todayDate');
+    function showDate() {
+      el.textContent = new Date().toLocaleDateString('en-GB', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    }
+    showDate();
+    setInterval(showDate, 60000);
   })();
 </script>
 
 <script>
   (function () {
-    const ns = 'mkahmed-portfolio-2026';   // change to something unique, lowercase, no spaces
+    const ns = 'mkahmed-portfolio-2026';
     const key = 'visits';
     const el = document.getElementById('visitorCount');
     const seen = localStorage.getItem('counted');
