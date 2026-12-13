@@ -101,6 +101,12 @@ html { scroll-behavior: smooth; }
 .theme-switch input:focus-visible + .slider{outline:2px solid var(--accent);outline-offset:2px}
 nav .logo{display:flex;align-items:center;gap:10px}
 .logo-mark{width:28px;height:28px;flex:none}
+.status-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 15px;border:1px solid var(--border);border-radius:99px;background:var(--panel);color:var(--muted);font-size:.88rem}
+.pill .time{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#34d399;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+@media (prefers-reduced-motion:reduce){.live-dot{animation:none}}
 </style>
   <script>
   document.documentElement.setAttribute("data-theme", localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
@@ -260,11 +266,11 @@ nav .logo{display:flex;align-items:center;gap:10px}
 <a class="btn" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&to=m.elmelegi@gmail.com&su=Opportunity%20from%20your%20portfolio&body=Hi%2C%0D%0A%0D%0AI%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect.%0D%0A%0D%0AThanks%2C">Email via Gmail</a>
     <a class="btn ghost" href="https://www.linkedin.com/in/mohamed-kamal-ahmed-97758524/" target="_blank" rel="noopener">LinkedIn</a>
 
-    <div class="meta-info">
-      <p>Date: <strong id="todayDate"></strong></p>
-      <p class="visitor-counter" style="display:none">Visitors: <strong id="visitorCount">…</strong></p>
-    </div>
-  </div>
+    <div class="status-row">
+  <span class="pill">📅 <span id="todayDate">Sunday, 13 December 2026</span></span>
+  <span class="pill"><span class="live-dot"></span><span id="liveTime" class="time">--:--:--</span></span>
+  <span class="pill visitor-counter" style="display:none">👁 Visitors: <strong id="visitorCount"></strong></span>
+</div>
 </section>
 
 <footer>&copy; <span id="y"></span> Mohamed Kamal Ahmed</footer>
@@ -321,6 +327,23 @@ nav .logo{display:flex;align-items:center;gap:10px}
     document.documentElement.setAttribute("data-theme", t);
     localStorage.setItem("theme", t);
   });
+</script>
+  <script>
+  (function () {
+    const dateEl = document.getElementById('todayDate');
+    const timeEl = document.getElementById('liveTime');
+    function tick() {
+      const now = new Date();
+      dateEl.textContent = now.toLocaleDateString('en-GB', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      timeEl.textContent = now.toLocaleTimeString('en-GB', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
 </script>
 </body>
 </html>
